@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Aniversário!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;700&display=swap');
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f0e68c, #ffb6c1, #add8e6);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            color: #333;
+        }
+
+        .card-container {
+            perspective: 1000px;
+            width: 320px;
+            height: 450px;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            cursor: pointer;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+            border-radius: 20px;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            box-sizing: border-box;
+            border-radius: 20px;
+        }
+
+        .card-front {
+            background: linear-gradient(to right, #ffefd5, #ffe4e1);
+            text-align: center;
+            border: 5px solid #ff7f50;
+        }
+
+        .card-front h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.5em;
+            color: #ff6347;
+            margin-bottom: 10px;
+        }
+
+        .card-front p {
+            font-size: 1.1em;
+            color: #555;
+        }
+
+        .card-back {
+            background: linear-gradient(to right, #d4f0f0, #e0ffff);
+            transform: rotateY(180deg);
+            text-align: center;
+            border: 5px solid #4682b4;
+        }
+
+        .card-back h2 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.2em;
+            color: #1e90ff;
+            margin-bottom: 20px;
+        }
+
+        .card-back p {
+            font-size: 1.2em;
+            line-height: 1.6;
+            color: #444;
+            margin-bottom: 25px;
+        }
+
+        .surprise-btn {
+            background: linear-gradient(45deg, #ffc0cb, #ff69b4);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+        }
+
+        .surprise-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 105, 180, 0.6);
+        }
+
+        /* Animações de balões e confetes */
+        .balloon-effect {
+            position: absolute;
+            width: 40px;
+            height: 60px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            opacity: 0.9;
+            animation: floatUp 15s ease-in forwards;
+            z-index: -1;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0);
+                opacity: 0;
+            }
+            20% { opacity: 1; }
+            100% {
+                transform: translateY(-100vh) scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        .confetti-effect {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+            animation: fall 5s ease-out forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card-container">
+        <div class="card">
+            <div class="card-face card-front">
+                <h1>Clique para Abrir!</h1>
+                <p>Uma pequena surpresa para celebrar este dia especial.</p>
+            </div>
+            <div class="card-face card-back">
+                <h2>Feliz Aniversário!</h2>
+                <p id="message">Que seu dia seja tão incrível e especial quanto você!</p>
+                <button class="surprise-btn" id="surpriseButton">Mais alegria!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const card = document.querySelector('.card');
+        const surpriseButton = document.getElementById('surpriseButton');
+        const messageElement = document.getElementById('message');
+
+        const balloonColors = ['#ff6347', '#ffd700', '#4682b4', '#90ee90', '#da70d6'];
+        const confettiColors = ['#ffc0cb', '#ff1493', '#ffa500', '#ffff00', '#00ff7f', '#00bfff', '#9370db'];
+
+        card.addEventListener('click', () => {
+            if (!card.classList.contains('flipped')) {
+                card.classList.add('flipped');
+                createBalloons(15);
+            }
+        });
+
+        surpriseButton.addEventListener('click', (event) => {
+            event.stopPropagation(); // Evita que o clique vire o cartão novamente
+            createConfetti(50);
+            updateMessage();
+        });
+
+        function createBalloons(count) {
+            for (let i = 0; i < count; i++) {
+                const balloon = document.createElement('div');
+                balloon.classList.add('balloon-effect');
+                balloon.style.left = `${Math.random() * 100}%`;
+                balloon.style.bottom = `${Math.random() * 10}%`;
+                balloon.style.backgroundColor = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+                balloon.style.animationDelay = `${Math.random() * 2}s`;
+                document.body.appendChild(balloon);
+                setTimeout(() => balloon.remove(), 16000);
+            }
+        }
+
+        function createConfetti(count) {
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti-effect');
+                confetti.style.left = `${Math.random() * 100}%`;
+                confetti.style.top = `${Math.random() * -10}px`;
+                confetti.style.backgroundColor = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+                confetti.style.animationDelay = `${Math.random() * 0.5}s`;
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 6000);
+            }
+        }
+
+        function updateMessage() {
+            const messages = [
+                "Que a felicidade acompanhe você em cada passo da sua jornada!",
+                "Desejo que a vida continue te presenteando com momentos mágicos e inesquecíveis.",
+                "Parabéns! Que este novo ano seja de muitas conquistas e realizações.",
+                "Que você tenha um dia repleto de paz, saúde e muito amor!"
+            ];
+            const randomIndex = Math.floor(Math.random() * messages.length);
+            messageElement.textContent = messages[randomIndex];
+        }
+
+    </script>
+</body>
+</html>
